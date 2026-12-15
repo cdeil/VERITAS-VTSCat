@@ -18,7 +18,18 @@ $$f_0 \cdot \left(\frac{E}{E_{ref}}\right)^{-\gamma}$$
 
 *type: pl2*
 
-$$\frac{dN}{dE} = F_0 \cdot \left(\frac{E}{E_0}\right)^{-\gamma} \cdot \frac{\gamma+1}{E_{max}^{-\gamma+1}-E_{min}^{-\gamma+1}}$$
+For a finite energy interval and $\gamma \ne 1$,
+
+$$\frac{dN}{dE} = F_0 \cdot \frac{(1-\gamma)E^{-\gamma}}{E_{max}^{1-\gamma}-E_{min}^{1-\gamma}}.$$
+
+For $\gamma = 1$,
+
+$$\frac{dN}{dE} = F_0 \cdot \frac{1}{E\ln(E_{max}/E_{min})}.$$
+
+For an integral above a threshold with no upper bound, take the limit
+$E_{max} \to \infty$ in the first expression. This requires $\gamma > 1$.
+Use the integration bounds reported for the flux in the publication.
+The spectral fit range may differ.
 
 - F<sub>0</sub>: integral flux in the interval E<sub>min</sub> to E<sub>max</sub> ( = flux in yaml files)
 
