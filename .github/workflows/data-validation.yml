@@ -1,0 +1,33 @@
+name: Check catalogue data
+
+"on":
+  pull_request:
+    paths:
+      - "**/*.ecsv"
+      - "**/*.fits"
+      - "scripts/check_data.py"
+      - ".github/workflows/data-validation.yml"
+  push:
+    paths:
+      - "**/*.ecsv"
+      - "**/*.fits"
+      - "scripts/check_data.py"
+      - ".github/workflows/data-validation.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check-data:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - name: Check ECSV tables
+        run: uv run scripts/check_data.py ecsv
+      - name: Check FITS files
+        if: ${{ !cancelled() }}
+        run: uv run scripts/check_data.py fits

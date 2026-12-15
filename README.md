@@ -45,6 +45,25 @@ Units are given in the data files for reported data following conventions provid
 
 For a detailed description of data formats, file types, keywords, and spectral models see the [description here](Formats_and_Models.md).
 
+## Check the data files
+
+Run either command from the repository root with [uv](https://docs.astral.sh/uv/).
+The script specifies Python 3.15 and Astropy 8.0.3.
+
+```sh
+uv run scripts/check_data.py ecsv
+uv run scripts/check_data.py fits
+```
+
+The checks read the ECSV tables and verify and load all FITS HDUs. Quoted
+`CDELT` values fail because a WCS reader can substitute a scale of one.
+Each command reports all failing files and exits nonzero on any failure.
+Astropy warnings remain visible. Successful reads alone cannot establish
+that the measurements, units or sky coordinates are correct.
+
+On v4.0.0, four of 841 ECSV tables have inconsistent columns and two of
+23 FITS files have quoted pixel scales. Both checks fail on that release.
+
 ## References
 
 - VERITAS: https://veritas.sao.arizona.edu/
