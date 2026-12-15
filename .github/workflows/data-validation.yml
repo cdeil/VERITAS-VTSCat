@@ -1,0 +1,60 @@
+name: Validate ECSV data
+
+"on":
+  pull_request:
+    paths:
+      - "**/*.ecsv"
+      - ".github/workflows/data-validation.yml"
+  push:
+    paths:
+      - "**/*.ecsv"
+      - ".github/workflows/data-validation.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ecsv:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: python -m pip install astropy==7.2.0
+      - name: Read every tracked ECSV table
+        shell: python
+        run: |
+          import subprocess
+
+          from astropy.io.ascii import InconsistentTableError
+          from astropy.table import Table
+
+          # Remove each exception when the authors clarify its missing columns.
+          known = {
+              "2021/2021ApJ...923..241A/MAGIC-000030-sed-2.ecsv",
+              "2025/2025ApJ...991..192A/HAWC-100225-sed-1.ecsv",
+          }
+          tracked = subprocess.check_output(["git", "ls-files", "-z", "--", "*.ecsv"])
+          paths = tracked.decode().split("\0")[:-1]
+          expected = set()
+          failures = 0
+          for path in paths:
+              try:
+                  Table.read(path, format="ascii.ecsv")
+              except Exception as error:
+                  if path in known and isinstance(error, InconsistentTableError):
+                      print(f"::warning file={path}::Known failure: {error!r}")
+                      expected.add(path)
+                  else:
+                      print(f"Failed to read {path!r}: {error!r}")
+                      failures += 1
+
+          print(f"Checked {len(paths)} ECSV files, {len(expected)} known failures, {failures} unexpected failures.")
+          for path in known - expected:
+              print(f"::error file={path}::Review and remove this stale exception.")
+          if failures or known != expected:
+              raise SystemExit(1)
